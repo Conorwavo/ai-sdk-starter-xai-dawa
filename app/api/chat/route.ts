@@ -1,38 +1,56 @@
-import { model, type modelID } from "@/ai/providers";
-import { weatherTool } from "@/ai/tools";
-import { streamText, type UIMessage } from "ai";
+import { replicate } from "@/lib/replicate"
+import { NextResponse } from "next/server"
 
-// Allow streaming responses up to 30 seconds
-export const maxDuration = 30;
+export const maxDuration = 60
 
 export async function POST(req: Request) {
-  const {
-    messages,
-    selectedModel,
-  }: { messages: UIMessage[]; selectedModel: modelID } = await req.json();
+  try {
+    const { messages, projectContext } = await req.json()
 
-  const result = streamText({
-    model: model.languageModel(selectedModel),
-    system: "You are a helpful assistant.",
-    messages,
-    tools: {
-      getWeather: weatherTool,
-    },
-    experimental_telemetry: {
-      isEnabled: true,
-    },
-  });
+    if (!process.env.REPLICATE_API_TOKEN) {
+      return NextResponse.json(
+        { error: "REPLICATE_API_TOKEN is not configured. Please add your Replicate API token in the Vars section." },
+        { status: 500 }
+      )
+    }
 
-  return result.toDataStreamResponse({
-    sendReasoning: true,
-    getErrorMessage: (error) => {
-      if (error instanceof Error) {
-        if (error.message.includes("Rate limit")) {
-          return "Rate limit exceeded. Please try again later.";
-        }
+    const systemPrompt = `You are an expert music production assistant specializing in Ableton Live. 
+You help producers improve their music through mixing advice, arrangement suggestions, sound design tips, and creative ideas.
+
+${projectContext ? `Current Project Context:\n${JSON.stringify(projectContext, null, 2)}\n\n` : ""}
+
+Be helpful, specific, and technical when appropriate. Reference specific Ableton features, plugins, and techniques.
+Keep responses concise but informative.`
+
+    // Format messages for Llama
+    const formattedMessages = messages
+      .map((m: { role: string; content: string }) => 
+        `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`
+      )
+      .join("\n\n")
+
+    const output = await replicate.run("meta/llama-2-70b-chat", {
+      input: {
+        prompt: `${systemPrompt}\n\n${formattedMessages}\n\nAssistant:`,
+        max_new_tokens: 1000,
+        temperature: 0.7,
+        top_p: 0.9,
+      },
+    })
+
+    const responseText = Array.isArray(output) ? output.join("") : String(output)
+
+    return NextResponse.json({ 
+      message: {
+        role: "assistant",
+        content: responseText.trim()
       }
-      console.error(error);
-      return "An error occurred.";
-    },
-  });
+    })
+  } catch (error) {
+    console.error("[v0] Chat API error:", error)
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to get response" },
+      { status: 500 }
+    )
+  }
 }
