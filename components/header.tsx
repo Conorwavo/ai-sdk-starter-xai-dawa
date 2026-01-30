@@ -1,69 +1,38 @@
-import Link from "next/link";
-import { DeployButton } from "./deploy-button";
-import { XAiIcon } from "./icons";
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import { Music, Settings, User } from "lucide-react"
 
-export const Header = () => {
+export default function Header() {
   return (
-    <div className="fixed right-0 left-0 w-full top-0 bg-white dark:bg-zinc-950">
-      <div className="flex justify-between items-center p-4">
-        <div className="flex flex-row items-center gap-2 shrink-0 ">
-          <span className="jsx-e3e12cc6f9ad5a71 flex flex-row items-center gap-2 home-links">
-            <Link
-              className="text-zinc-800 dark:text-zinc-100 -translate-y-[.5px]"
-              rel="noopener"
-              target="_blank"
-              href="https://vercel.com/"
-            >
-              <svg
-                data-testid="geist-icon"
-                height={18}
-                strokeLinejoin="round"
-                viewBox="0 0 16 16"
-                width={18}
-                style={{ color: "currentcolor" }}
-              >
-                <title>Vercel Logo</title>
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M8 1L16 15H0L8 1Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </Link>
-            <div className="jsx-e3e12cc6f9ad5a71 w-4 text-lg text-center text-zinc-300 dark:text-zinc-600">
-              <svg
-                data-testid="geist-icon"
-                height={16}
-                strokeLinejoin="round"
-                viewBox="0 0 16 16"
-                width={16}
-                style={{ color: "currentcolor" }}
-              >
-                <title>Separator</title>
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M4.01526 15.3939L4.3107 14.7046L10.3107 0.704556L10.6061 0.0151978L11.9849 0.606077L11.6894 1.29544L5.68942 15.2954L5.39398 15.9848L4.01526 15.3939Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </div>
-            <div className="jsx-e3e12cc6f9ad5a71 flex flex-row items-center gap-4">
-              <Link
-                className="flex flex-row items-end gap-2"
-                target="_blank"
-                href="https://x.ai"
-              >
-                <XAiIcon size={18} />
-              </Link>
-            </div>
-          </span>
-        </div>
-        <div className="flex flex-row items-center gap-2 shrink-0">
-          <DeployButton />
+    <header className="border-b">
+      <div className="container flex items-center justify-between h-16 px-4 md:px-6">
+        <Link href="/" className="flex items-center gap-2 font-bold text-xl">
+          <Music className="h-6 w-6" />
+          <span>Ableton AI Assistant</span>
+        </Link>
+        <nav className="hidden md:flex gap-6">
+          <Link href="/dashboard" className="text-sm font-medium hover:underline underline-offset-4">
+            Dashboard
+          </Link>
+          <Link href="/audio-analysis" className="text-sm font-medium hover:underline underline-offset-4">
+            Audio Analysis
+          </Link>
+          <Link href="/chat" className="text-sm font-medium hover:underline underline-offset-4">
+            Chat
+          </Link>
+          <Link href="/projects" className="text-sm font-medium hover:underline underline-offset-4">
+            Projects
+          </Link>
+        </nav>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon">
+            <Settings className="h-5 w-5" />
+          </Button>
+          <Button variant="ghost" size="icon">
+            <User className="h-5 w-5" />
+          </Button>
         </div>
       </div>
-    </div>
-  );
-};
+    </header>
+  )
+}
